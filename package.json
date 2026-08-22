@@ -9,6 +9,9 @@
     "render": "node tools/render.mjs",
     "master": "node tools/master.mjs",
     "build": "node tools/render.mjs && node tools/master.mjs",
+    "render:accion": "FRAMES_DIR=/tmp/ks-frames-accion KS_URL='http://127.0.0.1:8080/live-accion.html?render=1' node tools/render.mjs",
+    "master:accion": "FRAMES_DIR=/tmp/ks-frames-accion OUT_NAME=accion-estacionaria-60s node tools/master.mjs",
+    "build:accion": "npm run render:accion && npm run master:accion",
     "verify": "node tools/verify.mjs"
   },
   "devDependencies": {

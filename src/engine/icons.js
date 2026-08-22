@@ -198,6 +198,92 @@ const ICONS = {
     ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
     ctx.fill();
   },
+
+  /** EL PÉNDULO — bola colgada de una varilla, con el arco de vaivén punteado. */
+  pendulum(ctx, c) {
+    ctx.fillStyle = c.solid;
+    ctx.beginPath();
+    ctx.moveTo(-16, -44); ctx.lineTo(16, -44); ctx.lineTo(0, -34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([6, 8]);
+    ctx.beginPath();
+    ctx.arc(0, -44, 74, Math.PI * 0.5 - 0.85, Math.PI * 0.5 + 0.85);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = c.solid;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -40);
+    ctx.lineTo(22, 30);
+    ctx.stroke();
+    ctx.fillStyle = c.solid;
+    ctx.beginPath();
+    ctx.arc(22, 30, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c.accent;
+    ctx.beginPath();
+    ctx.arc(22, 30, 5, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  /** LA LUZ AL DOBLARSE — rayo que se dobla al cruzar la frontera entre dos medios. */
+  lightray(ctx, c) {
+    ctx.fillStyle = c.bg;
+    ctx.fillRect(-46, 0, 92, 46);
+    ctx.strokeStyle = c.solid;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, -44); ctx.lineTo(0, 44);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = c.solid;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-46, 0); ctx.lineTo(46, 0);
+    ctx.stroke();
+    ctx.strokeStyle = c.accent;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-34, -42); ctx.lineTo(0, 0);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(14, 42);
+    ctx.stroke();
+    ctx.fillStyle = c.solid;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fill();
+  },
+
+  /** LOS PLANETAS — órbita elíptica con el sol en un foco. */
+  orbit(ctx, c) {
+    ctx.strokeStyle = c.solid;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 46, 30, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha *= 0.45;
+    ctx.strokeStyle = c.solid;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 46, 30, 0, Math.PI * 1.12, Math.PI * 1.34);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = c.accent;
+    ctx.beginPath();
+    ctx.arc(-18, 4, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c.solid;
+    ctx.beginPath();
+    ctx.arc(30, -14, 7, 0, Math.PI * 2);
+    ctx.fill();
+  },
 };
 
 /**

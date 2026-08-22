@@ -1,19 +1,44 @@
 # ks-video-editor
 
 Motor de timeline para vídeos explicativos que se dibujan **por código** —sin metraje, sin imágenes
-de fondo— y el primer vídeo hecho con él: **Coherencia (60 s)**.
+de fondo— y dos vídeos hechos con él: **Coherencia (60 s)** y **Acción estacionaria (60 s)**.
 
-**▶ [Ver el vídeo](https://keepsync-hub.github.io/ks-video-editor/)** ·
-[versión en vivo con visualizador interactivo](https://keepsync-hub.github.io/ks-video-editor/live.html)
+**▶ [Ver los vídeos](https://keepsync-hub.github.io/ks-video-editor/)**
 
 ---
 
-## El vídeo
+## Acción estacionaria
+
+Sesenta segundos sobre el principio de acción estacionaria: entre dos instantes hay infinitos
+caminos posibles, y a cada uno le corresponde un número, su **acción**. El camino que sigue de
+verdad la naturaleza es el **estacionario** — aquel en el que, al variarlo un poco, la acción casi
+no cambia. Así se mueve un péndulo, así se dobla la luz, así orbitan los planetas.
+
+| t | Escena |
+|---|---|
+| 0–6 s | Entre dos instantes |
+| 6–16 s | Muchos caminos posibles |
+| 16–27 s | A cada camino, un número |
+| 27–41 s | El camino estacionario |
+| 41–44 s | El péndulo |
+| 44–47 s | La luz al doblarse |
+| 47–50 s | Los planetas |
+| 50–55 s | No prueba todos los caminos |
+| 55–60 s | Cierre |
+
+[Versión en vivo](https://keepsync-hub.github.io/ks-video-editor/live-accion.html) · guion en
+`src/projects/accion-estacionaria.js` · escenas nuevas (`asHook`, `asCaminos`, `asAccion`,
+`asEstacionaria`, `asOutro`) en `src/engine/scenes.js`, junto a las de Coherencia, sin tocar el
+resto del motor.
+
+## Coherencia
 
 Sesenta segundos sobre qué es la coherencia: que **lo que pienso**, **lo que digo** y **lo que hago**
 apunten al mismo sitio. Lo que sostiene esa alineación es la **disciplina**. Y de ahí nace el
 autoconocimiento — **introspección** (identificar el problema), **retrospección** (entender el
 problema) y **resolver el problema** — para encontrar mi camino y conocer quién soy.
+
+[Versión en vivo](https://keepsync-hub.github.io/ks-video-editor/live.html)
 
 | t | Escena |
 |---|---|
@@ -46,26 +71,30 @@ fotograma**. El visualizador lee ese array en ambos modos.
 ## Estructura
 
 ```
-index.html                  Reproductor simple del MP4
-live.html                   Motor en vivo: canvas, visualizador, transporte
-media/coherencia-60s.mp4    El vídeo (H.264/AAC, 1920×1080, 30 fps, 6,8 MB)
-media/coherencia-60s.webm   Fuente alternativa (VP9/Opus, 2,7 MB)
+index.html                          Reproductor simple: los dos MP4, uno debajo del otro
+live.html                           Motor en vivo de "Coherencia": canvas, visualizador, transporte
+live-accion.html                    Motor en vivo de "Acción estacionaria"
+media/coherencia-60s.mp4            "Coherencia" (H.264/AAC, 1920×1080, 30 fps, 6,8 MB)
+media/coherencia-60s.webm           Fuente alternativa (VP9/Opus, 2,7 MB)
+media/accion-estacionaria-60s.mp4   "Acción estacionaria" (H.264/AAC, 1920×1080, 30 fps)
+media/accion-estacionaria-60s.webm  Fuente alternativa (VP9/Opus)
 
 src/engine/timeline.js      Modelo de tiempo, easings, zoom-punch
 src/engine/draw.js          Primitivas: cintas, tarjetas, silueta, letterbox, grano, circuito
-src/engine/icons.js         Los seis iconos del diagrama, dibujados en canvas
+src/engine/icons.js         Los iconos de ambos diagramas, dibujados en canvas
 src/engine/text.js          Tipografía cinética y subtítulos palabra a palabra
-src/engine/scenes.js        Registro de tipos de escena + el visualizador
+src/engine/scenes.js        Registro de tipos de escena + el visualizador (los dos vídeos)
 src/engine/audio.js         Score procedural, espectro por fotograma, export WAV
 src/engine/player.js        renderFrame(ctx, t) y el transporte
 
-src/projects/coherencia.js  SOLO DATOS: guion, escenas, subtítulos, acentos
+src/projects/coherencia.js           SOLO DATOS: guion, escenas, subtítulos, acentos
+src/projects/accion-estacionaria.js  SOLO DATOS: idem, para el segundo vídeo
 
-tools/render.mjs            Playwright → 1800 JPEG + score.wav
-tools/master.mjs            ffmpeg → MP4 + póster
+tools/render.mjs            Playwright → 1800 JPEG + score.wav (KS_URL elige qué vídeo)
+tools/master.mjs            ffmpeg → MP4 + póster (OUT_NAME elige el nombre de salida)
 tools/shots.mjs             Capturas de control, una por escena
 tools/serve.mjs             Servidor estático con soporte de rangos
-tools/verify.mjs            Comprobaciones de entrega
+tools/verify.mjs            Comprobaciones de entrega, para los dos vídeos
 ```
 
 ## Hacer otro vídeo con el mismo estilo

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coherencia — pensar, decir y hacer alineados</title>
-<meta name="description" content="Video de 60 segundos sobre la coherencia: lo que pienso, lo que digo y lo que hago, alineados.">
+<title>Videos explicativos — Coherencia · Acción estacionaria</title>
+<meta name="description" content="Dos videos de 60 segundos dibujados por código: la coherencia entre pensar, decir y hacer, y el principio de acción estacionaria.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles/app.css">
 </head>
@@ -48,21 +48,70 @@
     alinean. El código del motor está en <code>src/engine/</code> y el guion, como datos puros, en
     <code>src/projects/coherencia.js</code>.
   </p>
+
+  <header style="margin-top:48px">
+    <h1>Acción estacionaria</h1>
+    <span class="sub">El camino que sigue la naturaleza · 60 segundos</span>
+  </header>
+
+  <div class="stage">
+    <video id="v2" controls playsinline preload="metadata"
+           poster="media/accion-estacionaria-60s.jpg">
+      <source src="media/accion-estacionaria-60s.webm" type="video/webm">
+      <source src="media/accion-estacionaria-60s.mp4" type="video/mp4">
+      Tu navegador no puede reproducir el video.
+      <a href="media/accion-estacionaria-60s.mp4">Descárgalo aquí</a>.
+    </video>
+  </div>
+
+  <div class="bar">
+    <a class="ctl" href="live-accion.html" style="text-decoration:none">▶ Ver la versión en vivo (visualizador interactivo)</a>
+    <span style="flex:1"></span>
+    <a class="ctl" href="media/accion-estacionaria-60s.mp4" download style="text-decoration:none">↓ Descargar MP4</a>
+  </div>
+
+  <div class="chapters" id="chapters2"></div>
+
+  <p class="note">
+    <strong>Qué explica.</strong> Entre dos instantes hay infinitos caminos posibles, y a cada uno le
+    corresponde un número: su <strong>acción</strong>. El camino que sigue de verdad la naturaleza es
+    el <strong>estacionario</strong> — aquel en el que, al variarlo un poquito, la acción casi no
+    cambia. Así se mueve un péndulo, así se dobla la luz, así orbitan los planetas.
+  </p>
+  <p class="note">
+    <strong>Cómo está hecho.</strong> Mismo motor que "Coherencia": cada fotograma se dibuja por
+    código y la música es un score generado con la Web Audio API. El guion, como datos puros, está en
+    <code>src/projects/accion-estacionaria.js</code>; las escenas nuevas viven en
+    <code>src/engine/scenes.js</code> junto a las de "Coherencia", sin tocar el resto del motor.
+  </p>
 </div>
 
 <script type="module">
 import { project } from './src/projects/coherencia.js';
-const v = document.getElementById('v');
-const NAMES = { hook: 'Los tres ejes', fracture: 'Incoherencia', coherencia: 'Coherencia',
-  disciplina: 'Disciplina', payoff: 'Mi camino', outro: 'Cierre' };
-const PASO = ['Introspección', 'Retrospección', 'Resolver'];
-const box = document.getElementById('chapters');
-project.scenes.forEach((s) => {
-  const b = document.createElement('button');
-  b.textContent = NAMES[s.type] ?? PASO[s.active];
-  b.onclick = () => { v.currentTime = s.start; v.play(); };
-  box.appendChild(b);
-});
+import { project as project2 } from './src/projects/accion-estacionaria.js';
+
+function wireChapters(video, project, box, names, extra) {
+  project.scenes.forEach((s) => {
+    const b = document.createElement('button');
+    b.textContent = names[s.type] ?? extra[s.active];
+    b.onclick = () => { video.currentTime = s.start; video.play(); };
+    box.appendChild(b);
+  });
+}
+
+wireChapters(
+  document.getElementById('v'), project, document.getElementById('chapters'),
+  { hook: 'Los tres ejes', fracture: 'Incoherencia', coherencia: 'Coherencia',
+    disciplina: 'Disciplina', payoff: 'Mi camino', outro: 'Cierre' },
+  ['Introspección', 'Retrospección', 'Resolver'],
+);
+
+wireChapters(
+  document.getElementById('v2'), project2, document.getElementById('chapters2'),
+  { asHook: 'Infinitos caminos', asCaminos: 'Muchos caminos', asAccion: 'Su acción',
+    asEstacionaria: 'Estacionaria', payoff: 'No prueba todos', asOutro: 'Cierre' },
+  ['El péndulo', 'La luz al doblarse', 'Los planetas'],
+);
 </script>
 </body>
 </html>
