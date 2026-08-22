@@ -1,0 +1,17 @@
+{
+  "name": "ks-video-editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor de timeline para videos explicativos + video 'Coherencia' (60s)",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "render": "node tools/render.mjs",
+    "master": "node tools/master.mjs",
+    "build": "node tools/render.mjs && node tools/master.mjs",
+    "verify": "node tools/verify.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coherencia — motor en vivo</title>
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Coherencia — motor en vivo</h1>
+    <span class="sub">Canvas 1920×1080 · el visualizador reacciona al score</span>
+  </header>
+
+  <div class="stage">
+    <canvas id="cv" width="1920" height="1080"></canvas>
+    <div class="veil" id="veil">
+      <h2>Pensar, decir y hacer<br>alineados</h2>
+      <p id="status">Preparando el score…</p>
+      <div class="play-btn"></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <button class="ctl" id="pp">Reproducir</button>
+    <input type="range" id="scrub" min="0" max="60" step="0.02" value="0">
+    <span class="time" id="tt">0:00 / 1:00</span>
+  </div>
+  <div class="chapters" id="chapters"></div>
+
+  <p class="note">
+    Todo lo que ves se dibuja por código: no hay video ni imágenes de fondo.
+    <strong>renderFrame(ctx, t)</strong> es una función pura del tiempo, así que
+    el archivo exportado es idéntico a esta página. <a href="index.html">← Ver el video ya renderizado</a>
+  </p>
+</div>
+
+<script type="module">
+import { project, alignAt, captionAt } from './src/projects/coherencia.js';
+import { buildScore, analyzeSpectrum } from './src/engine/audio.js';
+import { createRenderer, createPlayer } from './src/engine/player.js';
+
+const $ = (id) => document.getElementById(id);
+const cv = $('cv'), veil = $('veil'), status = $('status');
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const params = new URLSearchParams(location.search);
+const RENDER_MODE = params.has('render');
+
+async function loadFonts() {
+  const faces = [
+    ['Inter', 400, 'Inter-400'], ['Inter', 700, 'Inter-700'], ['Inter', 900, 'Inter-900'],
+    ['Caveat', 700, 'Caveat-700'], ['Parisienne', 400, 'Parisienne-400'],
+  ];
+  await Promise.all(faces.map(async ([family, weight, file]) => {
+    const f = new FontFace(family, `url(assets/fonts/${file}.woff2)`, { weight: String(weight) });
+    await f.load();
+    document.fonts.add(f);
+  }));
+  await document.fonts.ready;
+}
+
+const boot = (async () => {
+  await loadFonts();
+  status.textContent = 'Componiendo el score…';
+  const buffer = await buildScore(project);
+  status.textContent = 'Analizando el espectro…';
+  const spectrum = await analyzeSpectrum(buffer, project.fps, project.duration);
+  const renderFrame = createRenderer({ project, spectrum, alignAt, captionAt });
+  return { buffer, spectrum, renderFrame };
+})();
+
+// Superficie que consume tools/render.mjs.
+window.KS = {
+  project, canvas: cv,
+  ready: boot.then(({ renderFrame, buffer }) => {
+    window.KS.renderFrame = (t) => renderFrame(cv.getContext('2d', { alpha: false }), t);
+    window.KS.audioBuffer = buffer;
+    window.KS.renderFrame(0);
+    return true;
+  }),
+};
+
+boot.then(({ buffer, renderFrame }) => {
+  const player = createPlayer({ canvas: cv, project, renderFrame, audioBuffer: buffer });
+  window.KS.player = player;
+  player.draw(0);
+  status.textContent = 'Listo — pulsa para reproducir';
+  if (RENDER_MODE) { veil.hidden = true; return; }
+
+  const pp = $('pp'), scrub = $('scrub'), tt = $('tt');
+  scrub.max = String(project.duration);
+  const start = () => { veil.hidden = true; player.play(); };
+  veil.addEventListener('click', start);
+  pp.addEventListener('click', () => { veil.hidden = true; player.toggle(); });
+  scrub.addEventListener('input', () => player.seek(Number(scrub.value)));
+  player.onUpdate((t, playing) => {
+    pp.textContent = playing ? 'Pausa' : 'Reproducir';
+    if (document.activeElement !== scrub) scrub.value = String(t);
+    tt.textContent = `${fmt(t)} / ${fmt(project.duration)}`;
+    for (const b of chapters.children) {
+      b.setAttribute('aria-current', String(t >= +b.dataset.t && t < +b.dataset.end));
+    }
+  });
+  addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); veil.hidden = true; player.toggle(); }
+    if (e.code === 'ArrowRight') player.seek(player.time + 2);
+    if (e.code === 'ArrowLeft') player.seek(player.time - 2);
+  });
+
+  const NAMES = { hook: 'Los tres ejes', fracture: 'Incoherencia', coherencia: 'Coherencia',
+    disciplina: 'Disciplina', pasos: null, payoff: 'Mi camino', outro: 'Cierre' };
+  const PASO = ['Introspección', 'Retrospección', 'Resolver'];
+  const chapters = $('chapters');
+  project.scenes.forEach((s) => {
+    const b = document.createElement('button');
+    b.textContent = NAMES[s.type] ?? PASO[s.active];
+    b.dataset.t = s.start; b.dataset.end = s.end;
+    b.onclick = () => { veil.hidden = true; player.seek(s.start); };
+    chapters.appendChild(b);
+  });
+});
+</script>
+</body>
+</html>

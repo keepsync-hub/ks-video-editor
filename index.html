@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coherencia — pensar, decir y hacer alineados</title>
+<meta name="description" content="Video de 60 segundos sobre la coherencia: lo que pienso, lo que digo y lo que hago, alineados.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Coherencia</h1>
+    <span class="sub">Pensar, decir y hacer alineados · 60 segundos</span>
+  </header>
+
+  <div class="stage">
+    <video id="v" controls playsinline preload="metadata"
+           poster="media/coherencia-60s.jpg">
+      <source src="media/coherencia-60s.webm" type="video/webm">
+      <source src="media/coherencia-60s.mp4" type="video/mp4">
+      Tu navegador no puede reproducir el video.
+      <a href="media/coherencia-60s.mp4">Descárgalo aquí</a>.
+    </video>
+  </div>
+
+  <div class="bar">
+    <a class="ctl" href="live.html" style="text-decoration:none">▶ Ver la versión en vivo (visualizador interactivo)</a>
+    <span style="flex:1"></span>
+    <a class="ctl" href="media/coherencia-60s.mp4" download style="text-decoration:none">↓ Descargar MP4</a>
+  </div>
+
+  <div class="chapters" id="chapters"></div>
+
+  <p class="note">
+    <strong>Qué explica.</strong> La coherencia es que <em>lo que pienso</em>, <em>lo que digo</em> y
+    <em>lo que hago</em> apunten al mismo sitio. Lo que sostiene esa alineación es la
+    <strong>disciplina</strong>. Y de ahí nace el autoconocimiento:
+    <strong>introspección</strong> (identificar el problema), <strong>retrospección</strong>
+    (entender el problema) y <strong>resolver el problema</strong> — para encontrar mi camino y
+    conocer quién soy.
+  </p>
+  <p class="note">
+    <strong>Cómo está hecho.</strong> No hay metraje ni imágenes: cada fotograma se dibuja por código
+    en un canvas, y la música es un score generado con la Web Audio API. Las cintas doradas del fondo
+    son el visualizador — arrancan desfasadas y convergen en una sola línea cuando los tres ejes se
+    alinean. El código del motor está en <code>src/engine/</code> y el guion, como datos puros, en
+    <code>src/projects/coherencia.js</code>.
+  </p>
+</div>
+
+<script type="module">
+import { project } from './src/projects/coherencia.js';
+const v = document.getElementById('v');
+const NAMES = { hook: 'Los tres ejes', fracture: 'Incoherencia', coherencia: 'Coherencia',
+  disciplina: 'Disciplina', payoff: 'Mi camino', outro: 'Cierre' };
+const PASO = ['Introspección', 'Retrospección', 'Resolver'];
+const box = document.getElementById('chapters');
+project.scenes.forEach((s) => {
+  const b = document.createElement('button');
+  b.textContent = NAMES[s.type] ?? PASO[s.active];
+  b.onclick = () => { v.currentTime = s.start; v.play(); };
+  box.appendChild(b);
+});
+</script>
+</body>
+</html>
