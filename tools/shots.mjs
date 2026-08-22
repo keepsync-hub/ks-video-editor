@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs';
 const OUT = process.argv[2] || '/tmp/shots';
 const TIMES = (process.argv[3] || '2,9,17,24,31,39,46,52,58')
   .split(',').map(Number);
+const URL = process.env.KS_URL || 'http://127.0.0.1:8080/live.html?render=1';
 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({
@@ -15,7 +16,7 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 page.on('pageerror', (e) => console.error('PAGE ERROR:', e.message));
 page.on('console', (m) => m.type() === 'error' && console.error('CONSOLE:', m.text()));
 
-await page.goto('http://127.0.0.1:8080/live.html?render=1', { waitUntil: 'load' });
+await page.goto(URL, { waitUntil: 'load' });
 await page.waitForFunction(() => window.KS?.ready, null, { timeout: 120000 });
 await page.evaluate(() => window.KS.ready);
 console.log('motor listo');

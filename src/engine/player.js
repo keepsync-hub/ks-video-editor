@@ -7,9 +7,9 @@ import { grain } from './draw.js';
 import { specAt } from './audio.js';
 
 /** Escenas con titular propio: no llevan subtítulo en píldora. */
-const SIN_SUBTITULO = new Set(['hook', 'payoff', 'outro']);
+const SIN_SUBTITULO = new Set(['hook', 'payoff', 'outro', 'asHook', 'asOutro']);
 /** Escenas del registro dramático: más grano. */
-const DRAMATICAS = new Set(['hook', 'payoff', 'outro']);
+const DRAMATICAS = new Set(['hook', 'payoff', 'outro', 'asHook', 'asOutro']);
 
 export function createRenderer({ project, spectrum, alignAt, captionAt }) {
   const tl = new Timeline({ duration: project.duration, fps: project.fps, scenes: project.scenes });
