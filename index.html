@@ -3,14 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Videos explicativos — Coherencia · Acción estacionaria · Ikigai</title>
-<meta name="description" content="Tres videos de 60 segundos dibujados por código: la coherencia entre pensar, decir y hacer, el principio de acción estacionaria y el ikigai.">
+<title>Videos explicativos — ¿De qué se trata la vida? · Coherencia · Acción estacionaria · Ikigai</title>
+<meta name="description" content="Cuatro videos dibujados por código: tres de 60 segundos —la coherencia entre pensar, decir y hacer, el principio de acción estacionaria y el ikigai— y uno de dos minutos que los sintetiza para un niño de diez años.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles/app.css">
 </head>
 <body>
 <div class="wrap">
   <header>
+    <h1>¿De qué se trata la vida?</h1>
+    <span class="sub">Las tres ideas, explicadas a un niño de 10 años · 2 minutos</span>
+  </header>
+
+  <div class="stage">
+    <video id="v4" controls playsinline preload="metadata"
+           poster="media/vida-ninos-120s.jpg">
+      <source src="media/vida-ninos-120s.webm" type="video/webm">
+      <source src="media/vida-ninos-120s.mp4" type="video/mp4">
+      Tu navegador no puede reproducir el video.
+      <a href="media/vida-ninos-120s.mp4">Descárgalo aquí</a>.
+    </video>
+  </div>
+
+  <div class="bar">
+    <a class="ctl" href="live-vida.html" style="text-decoration:none">▶ Ver la versión en vivo (visualizador interactivo)</a>
+    <span style="flex:1"></span>
+    <a class="ctl" href="media/vida-ninos-120s.mp4" download style="text-decoration:none">↓ Descargar MP4</a>
+  </div>
+
+  <div class="chapters" id="chapters4"></div>
+
+  <p class="note">
+    <strong>Qué explica.</strong> Los tres videos de abajo, reducidos a su principio de fondo y
+    contados con palabras de diez años. Uno: entre dos puntos hay <strong>muchos caminos</strong>,
+    pero el mundo va siempre por el que <strong>encaja</strong> — el que, si lo mueves un poquito,
+    casi no cambia. Dos: tu camino <strong>no viene puesto</strong>; se busca donde se cruzan cuatro
+    preguntas — qué te encanta, qué se te da bien, qué les hace falta a los demás y qué te hace
+    crecer —, y si falta una, algo cojea. Y tres: recorrerlo es que <strong>lo que piensas, lo que
+    dices y lo que haces</strong> apunten al mismo sitio, y eso se sostiene practicando un poquito
+    cada día.
+  </p>
+  <p class="note">
+    <strong>Cómo está hecho.</strong> Mismo motor que los tres de 60 segundos, con el doble de
+    duración: el latido y el riser del score se colocan desde el guion
+    (<code>beat</code> y <code>riser</code>). El guion, como datos puros, está en
+    <code>src/projects/vida-ninos.js</code>; las escenas nuevas (<code>niHook</code>,
+    <code>niCaminos</code>, <code>niEncaja</code>, <code>niEliges</code>, <code>niPreguntas</code>,
+    <code>niCruce</code>, <code>niFalta</code>, <code>niColumna</code>, <code>niPractica</code>,
+    <code>niOutro</code>) viven en <code>src/engine/scenes.js</code>; el resumen final reutiliza
+    <code>pasos</code> y el remate, <code>payoff</code>.
+  </p>
+
+  <header style="margin-top:48px">
     <h1>Coherencia</h1>
     <span class="sub">Pensar, decir y hacer alineados · 60 segundos</span>
   </header>
@@ -130,11 +174,14 @@
 import { project } from './src/projects/coherencia.js';
 import { project as project2 } from './src/projects/accion-estacionaria.js';
 import { project as project3 } from './src/projects/ikigai.js';
+import { project as project4 } from './src/projects/vida-ninos.js';
 
-function wireChapters(video, project, box, names, extra) {
+// `names` se consulta primero por id de escena y luego por tipo: el video de dos minutos
+// repite tipos (tres `pasos`, dos `niFalta`) y solo el id los distingue.
+function wireChapters(video, project, box, names, extra = []) {
   project.scenes.forEach((s) => {
     const b = document.createElement('button');
-    b.textContent = names[s.type] ?? extra[s.active];
+    b.textContent = names[s.id] ?? names[s.type] ?? extra[s.active];
     b.onclick = () => { video.currentTime = s.start; video.play(); };
     box.appendChild(b);
   });
@@ -159,6 +206,15 @@ wireChapters(
   { ikHook: 'La pregunta', ikCirculos: 'Cuatro preguntas', ikPares: 'Los cruces',
     ikCentro: 'El centro', payoff: 'No se elige', ikOutro: 'Cierre' },
   ['Satisfacción', 'Placer y plenitud', 'Comodidad', 'Emoción'],
+);
+
+wireChapters(
+  document.getElementById('v4'), project4, document.getElementById('chapters4'),
+  { hook: 'La pregunta', caminos: 'Muchos caminos', encaja: 'El que encaja',
+    eliges: 'El tuyo', preguntas: 'Cuatro preguntas', cruce: 'Tu camino',
+    falta1: 'Solo para ti', falta2: 'Una obligación', columna: 'Ser el mismo',
+    practica: 'Práctica', resumen1: 'El mundo', resumen2: 'Tú lo buscas',
+    resumen3: 'Lo recorres', remate: 'Cada día', cierre: 'Cierre' },
 );
 </script>
 </body>

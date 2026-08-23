@@ -11,15 +11,17 @@ let fail = 0;
 const ok = (c, msg) => { console.log(`${c ? '  ✓' : '  ✗'} ${msg}`); if (!c) fail++; };
 
 const VIDEOS = [
-  { name: 'coherencia', videoSel: '#v', chaptersSel: '#chapters', chapters: 9,
+  { name: 'coherencia', videoSel: '#v', chaptersSel: '#chapters', chapters: 9, dur: 60,
     live: 'live.html', projectPath: './src/projects/coherencia.js' },
-  { name: 'accion-estacionaria', videoSel: '#v2', chaptersSel: '#chapters2', chapters: 9,
+  { name: 'accion-estacionaria', videoSel: '#v2', chaptersSel: '#chapters2', chapters: 9, dur: 60,
     live: 'live-accion.html', projectPath: './src/projects/accion-estacionaria.js' },
-  { name: 'ikigai', videoSel: '#v3', chaptersSel: '#chapters3', chapters: 10,
+  { name: 'ikigai', videoSel: '#v3', chaptersSel: '#chapters3', chapters: 10, dur: 60,
     live: 'live-ikigai.html', projectPath: './src/projects/ikigai.js' },
+  { name: 'vida-ninos', videoSel: '#v4', chaptersSel: '#chapters4', chapters: 15, dur: 120,
+    live: 'live-vida.html', projectPath: './src/projects/vida-ninos.js' },
 ];
 
-// --- 1. index.html: los tres reproductores ---
+// --- 1. index.html: los cuatro reproductores ---
 {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errs = [], bad = [];
@@ -27,7 +29,7 @@ const VIDEOS = [
   page.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
   await page.goto(`${BASE}/index.html`, { waitUntil: 'domcontentloaded' });
 
-  for (const { name, videoSel, chaptersSel, chapters } of VIDEOS) {
+  for (const { name, videoSel, chaptersSel, chapters, dur } of VIDEOS) {
     const v = await page.evaluate(async ([vs, cs]) => {
       const el = document.querySelector(vs);
       await new Promise((r) => {
@@ -50,7 +52,7 @@ const VIDEOS = [
     console.log(`index.html — ${name}`);
     ok(!v.failed, v.failed ? `el navegador no cargó el vídeo (canPlayType H.264 = ${v.canH264})` : 'el vídeo carga');
     if (v.failed) { await page.close(); await browser.close(); process.exit(1); }
-    ok(Math.abs(v.dur - 60) < 0.1, `duración 60 s (${v.dur})`);
+    ok(Math.abs(v.dur - dur) < 0.1, `duración ${dur} s (${v.dur})`);
     ok(v.w === 1920 && v.h === 1080, `resolución 1920×1080 (${v.w}×${v.h})`);
     ok(v.advanced, 'el vídeo reproduce de verdad');
     ok(v.caps === chapters, `${chapters} capítulos navegables (${v.caps})`);
@@ -61,7 +63,7 @@ const VIDEOS = [
 }
 
 // --- 2. las páginas en vivo: el motor y el encaje de los subtítulos ---
-for (const { name, live, projectPath } of VIDEOS) {
+for (const { name, live, projectPath, dur } of VIDEOS) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message));
@@ -86,7 +88,7 @@ for (const { name, live, projectPath } of VIDEOS) {
   console.log(`${live} — ${name}`);
   ok(errs.length === 0, `motor sin errores JS${errs.length ? ': ' + errs[0] : ''}`);
   ok(r.gaps === 0, 'timeline continua, sin huecos ni solapes');
-  ok(r.end === 60, `la timeline cubre 60 s (${r.end})`);
+  ok(r.end === dur, `la timeline cubre ${dur} s (${r.end})`);
   ok(r.over.length === 0, `los ${r.nCaptions} subtítulos caben en 2 líneas${r.over.length ? ': ' + r.over[0] : ''}`);
   await page.close();
 }

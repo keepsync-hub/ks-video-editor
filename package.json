@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Motor de timeline para videos explicativos + videos 'Coherencia', 'Acción estacionaria' e 'Ikigai' (60s)",
+  "description": "Motor de timeline para videos explicativos + 'Coherencia', 'Acción estacionaria' e 'Ikigai' (60s) y '¿De qué se trata la vida?' (120s)",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "render": "node tools/render.mjs",
@@ -15,6 +15,9 @@
     "render:ikigai": "FRAMES_DIR=/tmp/ks-frames-ikigai KS_URL='http://127.0.0.1:8080/live-ikigai.html?render=1' node tools/render.mjs",
     "master:ikigai": "FRAMES_DIR=/tmp/ks-frames-ikigai OUT_NAME=ikigai-60s POSTER_AT=49 node tools/master.mjs",
     "build:ikigai": "npm run render:ikigai && npm run master:ikigai",
+    "render:vida": "FRAMES_DIR=/tmp/ks-frames-vida KS_URL='http://127.0.0.1:8080/live-vida.html?render=1' node tools/render.mjs",
+    "master:vida": "FRAMES_DIR=/tmp/ks-frames-vida OUT_NAME=vida-ninos-120s POSTER_AT=64.5 node tools/master.mjs",
+    "build:vida": "npm run render:vida && npm run master:vida",
     "verify": "node tools/verify.mjs"
   },
   "devDependencies": {

@@ -1,12 +1,51 @@
 # ks-video-editor
 
 Motor de timeline para vídeos explicativos que se dibujan **por código** —sin metraje, sin imágenes
-de fondo— y tres vídeos hechos con él: **Coherencia (60 s)**, **Acción estacionaria (60 s)** e
-**Ikigai (60 s)**.
+de fondo— y cuatro vídeos hechos con él: **¿De qué se trata la vida? (2 min)**, **Coherencia
+(60 s)**, **Acción estacionaria (60 s)** e **Ikigai (60 s)**.
 
 **▶ [Ver los vídeos](https://keepsync-hub.github.io/ks-video-editor/)**
 
 ---
+
+## ¿De qué se trata la vida?
+
+Dos minutos que **no explican una idea nueva: sintetizan las tres anteriores** y las cuentan con
+palabras de diez años. Cada una, reducida a su principio de fondo:
+
+| Vídeo | Principio | Cómo se dice a los diez años |
+|---|---|---|
+| Acción estacionaria | El camino real es el estacionario: `δS = 0` | Entre dos puntos hay muchos caminos, pero el mundo va siempre por el que **encaja** — el que, si lo mueves un poquito, casi no cambia |
+| Ikigai | La razón de ser está en el cruce de cuatro preguntas | Tu camino **no viene puesto**: se busca donde se cruzan qué te encanta, qué se te da bien, qué les hace falta a los demás y qué te hace crecer |
+| Coherencia | Pensamiento, palabra y acción alineados, sostenidos por la disciplina | **Recorrerlo** es que lo que piensas, lo que dices y lo que haces apunten al mismo sitio, y eso se practica un poquito cada día |
+
+La síntesis es el orden: el mundo tiene caminos que encajan, tú buscas el tuyo, y lo recorres siendo
+el mismo por dentro y por fuera. La cuarta pregunta del diagrama no es "por lo que te pagan" sino
+**lo que te hace crecer** — el mismo sitio del círculo, sin hablar de dinero a un niño.
+
+| t | Escena |
+|---|---|
+| 0–8 s | ¿De qué se trata la vida? |
+| 8–20 s | Muchos caminos, pero siempre ocurre uno |
+| 20–30 s | Muévelo un poquito: es el que encaja |
+| 30–40 s | Tu camino no viene puesto |
+| 40–58 s | Las cuatro preguntas |
+| 58–69 s | Donde se cruzan: tu camino (*ikigai*) |
+| 69–78 s | Si falta una, algo cojea (dos ejemplos) |
+| 78–90 s | Ser el mismo por dentro y por fuera |
+| 90–99 s | Práctica: un poquito cada día |
+| 99–108 s | Las tres ideas, juntas |
+| 108–116 s | No se elige de golpe: se busca |
+| 116–120 s | Cierre |
+
+[Versión en vivo](https://keepsync-hub.github.io/ks-video-editor/live-vida.html) · guion en
+`src/projects/vida-ninos.js` · escenas nuevas (`niHook`, `niCaminos`, `niEncaja`, `niEliges`,
+`niPreguntas`, `niCruce`, `niFalta`, `niColumna`, `niPractica`, `niOutro`) en
+`src/engine/scenes.js`; el resumen final reutiliza `pasos` y el remate, `payoff`.
+
+**Es el primero que dura el doble.** El score tenía dentro dos instantes cosidos a los 60 s —dónde
+se acelera el latido y dónde entra el riser—; ahora los pone el guion (`beat` y `riser`), con los
+valores de antes por defecto, así que los tres vídeos de un minuto suenan exactamente igual.
 
 ## Ikigai
 
@@ -103,10 +142,13 @@ fotograma**. El visualizador lee ese array en ambos modos.
 ## Estructura
 
 ```
-index.html                          Reproductor simple: los tres MP4, uno debajo del otro
+index.html                          Reproductor simple: los cuatro MP4, uno debajo del otro
 live.html                           Motor en vivo de "Coherencia": canvas, visualizador, transporte
 live-accion.html                    Motor en vivo de "Acción estacionaria"
 live-ikigai.html                    Motor en vivo de "Ikigai"
+live-vida.html                      Motor en vivo de "¿De qué se trata la vida?"
+media/vida-ninos-120s.mp4           "¿De qué se trata la vida?" (H.264/AAC, 1920×1080, 30 fps)
+media/vida-ninos-120s.webm          Fuente alternativa (VP9/Opus)
 media/coherencia-60s.mp4            "Coherencia" (H.264/AAC, 1920×1080, 30 fps, 6,8 MB)
 media/coherencia-60s.webm           Fuente alternativa (VP9/Opus, 2,7 MB)
 media/accion-estacionaria-60s.mp4   "Acción estacionaria" (H.264/AAC, 1920×1080, 30 fps)
@@ -125,12 +167,13 @@ src/engine/player.js        renderFrame(ctx, t) y el transporte
 src/projects/coherencia.js           SOLO DATOS: guion, escenas, subtítulos, acentos
 src/projects/accion-estacionaria.js  SOLO DATOS: idem, para el segundo vídeo
 src/projects/ikigai.js               SOLO DATOS: idem, para el tercer vídeo
+src/projects/vida-ninos.js           SOLO DATOS: idem, para el vídeo de dos minutos
 
 tools/render.mjs            Playwright → 1800 JPEG + score.wav (KS_URL elige qué vídeo)
 tools/master.mjs            ffmpeg → MP4 + póster (OUT_NAME el nombre, POSTER_AT el instante)
 tools/shots.mjs             Capturas de control, una por escena
 tools/serve.mjs             Servidor estático con soporte de rangos
-tools/verify.mjs            Comprobaciones de entrega, para los tres vídeos
+tools/verify.mjs            Comprobaciones de entrega, para los cuatro vídeos
 ```
 
 ## Hacer otro vídeo con el mismo estilo
@@ -164,6 +207,7 @@ npm run serve &                # el motor usa módulos ES: necesita http, no fil
 npm run build                  # render + master → media/coherencia-60s.{mp4,webm}
 npm run build:accion           # ídem para "Acción estacionaria"
 npm run build:ikigai           # ídem para "Ikigai"
+npm run build:vida             # ídem para "¿De qué se trata la vida?" (3600 frames)
 npm run verify                 # comprueba reproducción, timeline y subtítulos
 ```
 
@@ -182,6 +226,8 @@ Los ficheros se sirven desde la **raíz** del repositorio (hay un `.nojekyll`). 
   296 KB, licencia OFL) se sirven desde `assets/fonts/`. Esto no es solo higiene: garantiza que el
   render headless use exactamente las mismas fuentes que la web.
 - **El vídeo funciona en mudo.** La tipografía lleva el mensaje entera; el audio refuerza.
+- **El vídeo de dos minutos es el mismo motor.** No hay una rama para vídeos largos: `duration: 120`
+  en el guion y ya. Lo único que hizo falta parametrizar fue el score.
 - **Se publican dos fuentes por vídeo.** El MP4 cubre Chrome, Safari, Firefox y Edge; el WebM cubre los builds
   de Chromium sin códecs propietarios, que no reproducen H.264. El detalle, en `docs/RENDER.md`.
 - [`docs/ESTILO.md`](docs/ESTILO.md) — de dónde sale el estilo de edición y qué se descartó.
