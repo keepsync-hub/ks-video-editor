@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Videos explicativos — Coherencia · Acción estacionaria</title>
-<meta name="description" content="Dos videos de 60 segundos dibujados por código: la coherencia entre pensar, decir y hacer, y el principio de acción estacionaria.">
+<title>Videos explicativos — Coherencia · Acción estacionaria · Ikigai</title>
+<meta name="description" content="Tres videos de 60 segundos dibujados por código: la coherencia entre pensar, decir y hacer, el principio de acción estacionaria y el ikigai.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles/app.css">
 </head>
@@ -84,11 +84,52 @@
     <code>src/projects/accion-estacionaria.js</code>; las escenas nuevas viven en
     <code>src/engine/scenes.js</code> junto a las de "Coherencia", sin tocar el resto del motor.
   </p>
+
+  <header style="margin-top:48px">
+    <h1>Ikigai</h1>
+    <span class="sub">Donde se cruzan las cuatro preguntas · 60 segundos</span>
+  </header>
+
+  <div class="stage">
+    <video id="v3" controls playsinline preload="metadata"
+           poster="media/ikigai-60s.jpg">
+      <source src="media/ikigai-60s.webm" type="video/webm">
+      <source src="media/ikigai-60s.mp4" type="video/mp4">
+      Tu navegador no puede reproducir el video.
+      <a href="media/ikigai-60s.mp4">Descárgalo aquí</a>.
+    </video>
+  </div>
+
+  <div class="bar">
+    <a class="ctl" href="live-ikigai.html" style="text-decoration:none">▶ Ver la versión en vivo (visualizador interactivo)</a>
+    <span style="flex:1"></span>
+    <a class="ctl" href="media/ikigai-60s.mp4" download style="text-decoration:none">↓ Descargar MP4</a>
+  </div>
+
+  <div class="chapters" id="chapters3"></div>
+
+  <p class="note">
+    <strong>Qué explica.</strong> El <em>ikigai</em> es tu razón de ser, y se busca en el cruce de
+    cuatro preguntas: <strong>lo que amas</strong>, <strong>en lo que eres bueno</strong>,
+    <strong>lo que el mundo necesita</strong> y <strong>por lo que te pagan</strong>. Donde se cruzan
+    de dos en dos aparecen la pasión, la misión, la profesión y la vocación; con tres de las cuatro
+    siempre falta algo — satisfacción pero inutilidad, placer pero sin cobrar, comodidad pero vacío,
+    emoción pero incertidumbre. El ikigai está donde se tocan las cuatro.
+  </p>
+  <p class="note">
+    <strong>Cómo está hecho.</strong> Mismo motor que los dos anteriores. Los cuatro círculos se
+    pintan en modo <code>multiply</code>: los solapes se oscurecen solos, como en el diagrama de
+    referencia. El guion, como datos puros, está en <code>src/projects/ikigai.js</code>; las escenas
+    nuevas (<code>ikHook</code>, <code>ikCirculos</code>, <code>ikPares</code>, <code>ikFalta</code>,
+    <code>ikCentro</code>, <code>ikOutro</code>) viven en <code>src/engine/scenes.js</code> junto a
+    las de los otros dos videos, sin tocar el resto del motor.
+  </p>
 </div>
 
 <script type="module">
 import { project } from './src/projects/coherencia.js';
 import { project as project2 } from './src/projects/accion-estacionaria.js';
+import { project as project3 } from './src/projects/ikigai.js';
 
 function wireChapters(video, project, box, names, extra) {
   project.scenes.forEach((s) => {
@@ -111,6 +152,13 @@ wireChapters(
   { asHook: 'Infinitos caminos', asCaminos: 'Muchos caminos', asAccion: 'Su acción',
     asEstacionaria: 'Estacionaria', payoff: 'No prueba todos', asOutro: 'Cierre' },
   ['El péndulo', 'La luz al doblarse', 'Los planetas'],
+);
+
+wireChapters(
+  document.getElementById('v3'), project3, document.getElementById('chapters3'),
+  { ikHook: 'La pregunta', ikCirculos: 'Cuatro preguntas', ikPares: 'Los cruces',
+    ikCentro: 'El centro', payoff: 'No se elige', ikOutro: 'Cierre' },
+  ['Satisfacción', 'Placer y plenitud', 'Comodidad', 'Emoción'],
 );
 </script>
 </body>

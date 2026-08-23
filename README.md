@@ -1,11 +1,43 @@
 # ks-video-editor
 
 Motor de timeline para vídeos explicativos que se dibujan **por código** —sin metraje, sin imágenes
-de fondo— y dos vídeos hechos con él: **Coherencia (60 s)** y **Acción estacionaria (60 s)**.
+de fondo— y tres vídeos hechos con él: **Coherencia (60 s)**, **Acción estacionaria (60 s)** e
+**Ikigai (60 s)**.
 
 **▶ [Ver los vídeos](https://keepsync-hub.github.io/ks-video-editor/)**
 
 ---
+
+## Ikigai
+
+Sesenta segundos sobre el **ikigai**: tu razón de ser, que se busca en el cruce de cuatro preguntas
+—**lo que amas**, **en lo que eres bueno**, **lo que el mundo necesita** y **por lo que te pagan**—.
+Donde se cruzan de dos en dos aparecen la *pasión*, la *misión*, la *profesión* y la *vocación*. Con
+tres de las cuatro siempre falta algo: satisfacción pero sensación de inutilidad, placer sin
+compensación económica, comodidad pero vacío, emoción pero incertidumbre. El ikigai está donde se
+tocan las cuatro.
+
+| t | Escena |
+|---|---|
+| 0–6 s | ¿Por qué te levantas cada mañana? |
+| 6–17 s | Las cuatro preguntas |
+| 17–29 s | Donde dos se cruzan |
+| 29–33 s | Satisfacción, pero inutilidad |
+| 33–37 s | Placer, pero sin cobrar |
+| 37–41 s | Comodidad, pero vacío |
+| 41–45 s | Emoción, pero incertidumbre |
+| 45–51 s | El centro: ikigai |
+| 51–56 s | No se elige: se busca |
+| 56–60 s | Cierre |
+
+[Versión en vivo](https://keepsync-hub.github.io/ks-video-editor/live-ikigai.html) · guion en
+`src/projects/ikigai.js` · escenas nuevas (`ikHook`, `ikCirculos`, `ikPares`, `ikFalta`, `ikCentro`,
+`ikOutro`) en `src/engine/scenes.js`, junto a las de los otros dos vídeos, sin tocar el resto del
+motor.
+
+**Los cuatro círculos se pintan en `multiply`.** No hay una capa por región: los solapes —y con
+ellos la pasión, la misión, la profesión, la vocación y el propio ikigai— se oscurecen solos, igual
+que en el diagrama del que sale el vídeo.
 
 ## Acción estacionaria
 
@@ -71,30 +103,34 @@ fotograma**. El visualizador lee ese array en ambos modos.
 ## Estructura
 
 ```
-index.html                          Reproductor simple: los dos MP4, uno debajo del otro
+index.html                          Reproductor simple: los tres MP4, uno debajo del otro
 live.html                           Motor en vivo de "Coherencia": canvas, visualizador, transporte
 live-accion.html                    Motor en vivo de "Acción estacionaria"
+live-ikigai.html                    Motor en vivo de "Ikigai"
 media/coherencia-60s.mp4            "Coherencia" (H.264/AAC, 1920×1080, 30 fps, 6,8 MB)
 media/coherencia-60s.webm           Fuente alternativa (VP9/Opus, 2,7 MB)
 media/accion-estacionaria-60s.mp4   "Acción estacionaria" (H.264/AAC, 1920×1080, 30 fps)
 media/accion-estacionaria-60s.webm  Fuente alternativa (VP9/Opus)
+media/ikigai-60s.mp4                "Ikigai" (H.264/AAC, 1920×1080, 30 fps, 7,6 MB)
+media/ikigai-60s.webm               Fuente alternativa (VP9/Opus, 3,0 MB)
 
 src/engine/timeline.js      Modelo de tiempo, easings, zoom-punch
 src/engine/draw.js          Primitivas: cintas, tarjetas, silueta, letterbox, grano, circuito
 src/engine/icons.js         Los iconos de ambos diagramas, dibujados en canvas
 src/engine/text.js          Tipografía cinética y subtítulos palabra a palabra
-src/engine/scenes.js        Registro de tipos de escena + el visualizador (los dos vídeos)
+src/engine/scenes.js        Registro de tipos de escena + el visualizador (los tres vídeos)
 src/engine/audio.js         Score procedural, espectro por fotograma, export WAV
 src/engine/player.js        renderFrame(ctx, t) y el transporte
 
 src/projects/coherencia.js           SOLO DATOS: guion, escenas, subtítulos, acentos
 src/projects/accion-estacionaria.js  SOLO DATOS: idem, para el segundo vídeo
+src/projects/ikigai.js               SOLO DATOS: idem, para el tercer vídeo
 
 tools/render.mjs            Playwright → 1800 JPEG + score.wav (KS_URL elige qué vídeo)
-tools/master.mjs            ffmpeg → MP4 + póster (OUT_NAME elige el nombre de salida)
+tools/master.mjs            ffmpeg → MP4 + póster (OUT_NAME el nombre, POSTER_AT el instante)
 tools/shots.mjs             Capturas de control, una por escena
 tools/serve.mjs             Servidor estático con soporte de rangos
-tools/verify.mjs            Comprobaciones de entrega, para los dos vídeos
+tools/verify.mjs            Comprobaciones de entrega, para los tres vídeos
 ```
 
 ## Hacer otro vídeo con el mismo estilo
@@ -126,6 +162,8 @@ npm install                    # playwright
 pip install imageio-ffmpeg     # ffmpeg estático (un wheel, sin apt)
 npm run serve &                # el motor usa módulos ES: necesita http, no file://
 npm run build                  # render + master → media/coherencia-60s.{mp4,webm}
+npm run build:accion           # ídem para "Acción estacionaria"
+npm run build:ikigai           # ídem para "Ikigai"
 npm run verify                 # comprueba reproducción, timeline y subtítulos
 ```
 
@@ -144,7 +182,7 @@ Los ficheros se sirven desde la **raíz** del repositorio (hay un `.nojekyll`). 
   296 KB, licencia OFL) se sirven desde `assets/fonts/`. Esto no es solo higiene: garantiza que el
   render headless use exactamente las mismas fuentes que la web.
 - **El vídeo funciona en mudo.** La tipografía lleva el mensaje entera; el audio refuerza.
-- **Se publican dos fuentes.** El MP4 cubre Chrome, Safari, Firefox y Edge; el WebM cubre los builds
+- **Se publican dos fuentes por vídeo.** El MP4 cubre Chrome, Safari, Firefox y Edge; el WebM cubre los builds
   de Chromium sin códecs propietarios, que no reproducen H.264. El detalle, en `docs/RENDER.md`.
 - [`docs/ESTILO.md`](docs/ESTILO.md) — de dónde sale el estilo de edición y qué se descartó.
 - [`docs/RENDER.md`](docs/RENDER.md) — por qué ffmpeg y no libopenshot ni MLT, con las cifras.
