@@ -11,11 +11,15 @@ let fail = 0;
 const ok = (c, msg) => { console.log(`${c ? '  ✓' : '  ✗'} ${msg}`); if (!c) fail++; };
 
 const VIDEOS = [
-  { name: 'coherencia', videoSel: '#v', chaptersSel: '#chapters', live: 'live.html', projectPath: './src/projects/coherencia.js' },
-  { name: 'accion-estacionaria', videoSel: '#v2', chaptersSel: '#chapters2', live: 'live-accion.html', projectPath: './src/projects/accion-estacionaria.js' },
+  { name: 'coherencia', videoSel: '#v', chaptersSel: '#chapters', chapters: 9,
+    live: 'live.html', projectPath: './src/projects/coherencia.js' },
+  { name: 'accion-estacionaria', videoSel: '#v2', chaptersSel: '#chapters2', chapters: 9,
+    live: 'live-accion.html', projectPath: './src/projects/accion-estacionaria.js' },
+  { name: 'ikigai', videoSel: '#v3', chaptersSel: '#chapters3', chapters: 10,
+    live: 'live-ikigai.html', projectPath: './src/projects/ikigai.js' },
 ];
 
-// --- 1. index.html: los dos reproductores ---
+// --- 1. index.html: los tres reproductores ---
 {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errs = [], bad = [];
@@ -23,7 +27,7 @@ const VIDEOS = [
   page.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
   await page.goto(`${BASE}/index.html`, { waitUntil: 'domcontentloaded' });
 
-  for (const { name, videoSel, chaptersSel } of VIDEOS) {
+  for (const { name, videoSel, chaptersSel, chapters } of VIDEOS) {
     const v = await page.evaluate(async ([vs, cs]) => {
       const el = document.querySelector(vs);
       await new Promise((r) => {
@@ -49,14 +53,14 @@ const VIDEOS = [
     ok(Math.abs(v.dur - 60) < 0.1, `duración 60 s (${v.dur})`);
     ok(v.w === 1920 && v.h === 1080, `resolución 1920×1080 (${v.w}×${v.h})`);
     ok(v.advanced, 'el vídeo reproduce de verdad');
-    ok(v.caps === 9, `9 capítulos navegables (${v.caps})`);
+    ok(v.caps === chapters, `${chapters} capítulos navegables (${v.caps})`);
   }
   ok(errs.length === 0, `sin errores JS${errs.length ? ': ' + errs[0] : ''}`);
   ok(bad.length === 0, `sin recursos fallidos${bad.length ? ': ' + bad[0] : ''}`);
   await page.close();
 }
 
-// --- 2. live.html / live-accion.html: el motor y el encaje de los subtítulos ---
+// --- 2. las páginas en vivo: el motor y el encaje de los subtítulos ---
 for (const { name, live, projectPath } of VIDEOS) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   const errs = [];

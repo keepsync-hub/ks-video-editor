@@ -9,6 +9,7 @@ const OUT = 'media';
 const NAME = process.env.OUT_NAME || 'coherencia-60s';
 const FPS = Number(process.env.FPS || 30);
 const CRF = Number(process.env.CRF || 21);
+const POSTER_AT = process.env.POSTER_AT || '20';
 
 function ffmpegPath() {
   if (process.env.FFMPEG) return process.env.FFMPEG;
@@ -47,9 +48,9 @@ if (process.env.SKIP_WEBM !== '1') {
   ]);
 }
 
-// Póster: un frame representativo del registro claro.
+// Póster: un frame representativo del registro claro (POSTER_AT elige el instante).
 const poster = join(OUT, `${NAME}.jpg`);
-run(['-i', mp4, '-ss', '20', '-frames:v', '1', '-q:v', '3', poster]);
+run(['-i', mp4, '-ss', POSTER_AT, '-frames:v', '1', '-q:v', '3', poster]);
 
 const mb = (p) => (statSync(p).size / 1048576).toFixed(2);
 console.log(`✓ ${mp4}  ${mb(mp4)} MB`);

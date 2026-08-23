@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Motor de timeline para videos explicativos + video 'Coherencia' (60s)",
+  "description": "Motor de timeline para videos explicativos + videos 'Coherencia', 'Acción estacionaria' e 'Ikigai' (60s)",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "render": "node tools/render.mjs",
@@ -12,6 +12,9 @@
     "render:accion": "FRAMES_DIR=/tmp/ks-frames-accion KS_URL='http://127.0.0.1:8080/live-accion.html?render=1' node tools/render.mjs",
     "master:accion": "FRAMES_DIR=/tmp/ks-frames-accion OUT_NAME=accion-estacionaria-60s node tools/master.mjs",
     "build:accion": "npm run render:accion && npm run master:accion",
+    "render:ikigai": "FRAMES_DIR=/tmp/ks-frames-ikigai KS_URL='http://127.0.0.1:8080/live-ikigai.html?render=1' node tools/render.mjs",
+    "master:ikigai": "FRAMES_DIR=/tmp/ks-frames-ikigai OUT_NAME=ikigai-60s POSTER_AT=49 node tools/master.mjs",
+    "build:ikigai": "npm run render:ikigai && npm run master:ikigai",
     "verify": "node tools/verify.mjs"
   },
   "devDependencies": {
