@@ -77,6 +77,37 @@ export const IK_CARENCIAS = [
   { falta: 1, titulo: 'EMOCIÓN Y COMPLACENCIA', nota: 'pero sensación de incertidumbre',   side:  1, cardY: 0.655, mark: [1,  0] },
 ];
 
+// ¿DE QUÉ SE TRATA LA VIDA? — cuarto video, para niños de diez años. Sintetiza los tres
+// anteriores: el mundo sigue el camino que encaja (acción estacionaria), tú buscas el tuyo
+// cruzando cuatro preguntas (ikigai) y lo recorres siendo el mismo (coherencia).
+// Las cuatro preguntas, dichas como se le dicen a un niño: la de abajo no es "por lo que te
+// pagan" sino "lo que te hace crecer" — el mismo sitio del diagrama, sin hablar de dinero.
+export const NI_CIRCULOS = [
+  { key: 'encanta', kicker: 'LO QUE TE',        word: 'ENCANTA',    dx: 0,  dy: -1,
+    fill: 'rgba(214, 186, 84, 0.42)',  stroke: '#B79A3E' },
+  { key: 'bien',    kicker: 'LO QUE SE TE',     word: 'DA BIEN',    dx: -1, dy: 0,
+    fill: 'rgba(140, 186, 104, 0.42)', stroke: '#5F8B45' },
+  { key: 'falta',   kicker: 'LO QUE A OTROS',   word: 'HACE FALTA', dx: 1,  dy: 0,
+    fill: 'rgba(214, 118, 112, 0.40)', stroke: '#9E4A44' },
+  { key: 'crecer',  kicker: 'LO QUE TE HACE',   word: 'CRECER',     dx: 0,  dy: 1,
+    fill: 'rgba(110, 194, 194, 0.42)', stroke: '#3B8189' },
+];
+
+/** Dos carencias, las que un niño reconoce enseguida: guardárselo y hacerlo sin ganas. */
+export const NI_CARENCIAS = [
+  { falta: 2, titulo: 'SOLO PARA TI',   nota: 'nadie más lo aprovecha', pista: 'FALTA: QUE LE SIRVA A ALGUIEN',
+    side: -1, cardY: 0.28, mark: [-1, 0] },
+  { falta: 0, titulo: 'UNA OBLIGACIÓN', nota: 'lo haces sin ganas',     pista: 'FALTA: QUE TE ENCANTE',
+    side:  1, cardY: 0.28, mark: [0,  1] },
+];
+
+/** El resumen final: las tres ideas, una por tarjeta, con el tipo de escena `pasos`. */
+export const NI_RESUMEN = [
+  { key: 'orbit',   title: 'EL MUNDO',      sub: 'Sigue siempre el camino que encaja' },
+  { key: 'compass', title: 'TÚ LO BUSCAS',  sub: 'Con las cuatro preguntas' },
+  { key: 'action',  title: 'Y LO RECORRES', sub: 'Siendo el mismo por dentro y por fuera' },
+];
+
 /** Geometría del diagrama: centro, radio y separación de los cuatro círculos. */
 function ikGeo(W, H, scale = 1, cyFactor = 0.455) {
   return { cx: W * 0.5, cy: H * cyFactor, R: 210 * scale, d: 134 * scale };
@@ -118,12 +149,12 @@ function ikPlate(ctx, g, alpha = 1) {
  * (para apagar el que falta). Las manchas van en `multiply`: los solapes se oscurecen
  * solos, como en el diagrama de referencia.
  */
-function ikVenn(ctx, g, { appear = [1, 1, 1, 1], dim = [1, 1, 1, 1], labels = 1, labelPush = 0 }) {
+function ikVenn(ctx, g, { appear = [1, 1, 1, 1], dim = [1, 1, 1, 1], labels = 1, labelPush = 0, circles = IK_CIRCULOS }) {
   const rOf = (i) => g.R * mix(0.86, 1, ease.outBack(clamp(appear[i]), 1.15));
 
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
-  IK_CIRCULOS.forEach((c, i) => {
+  circles.forEach((c, i) => {
     const a = clamp(appear[i]) * dim[i];
     if (a <= 0.001) return;
     ctx.save();
@@ -136,7 +167,7 @@ function ikVenn(ctx, g, { appear = [1, 1, 1, 1], dim = [1, 1, 1, 1], labels = 1,
   });
   ctx.restore();
 
-  IK_CIRCULOS.forEach((c, i) => {
+  circles.forEach((c, i) => {
     const a = clamp(appear[i]) * dim[i];
     if (a <= 0.001) return;
     ctx.save();
@@ -152,9 +183,9 @@ function ikVenn(ctx, g, { appear = [1, 1, 1, 1], dim = [1, 1, 1, 1], labels = 1,
   if (labels <= 0) return;
   const sz = g.R / 210;
   // Los cuatro rótulos comparten tamaño: el que cabe para el más largo ("ERES BUENO").
-  const wordSize = Math.min(...IK_CIRCULOS.map((c) =>
+  const wordSize = Math.min(...circles.map((c) =>
     fitSize(ctx, c.word, g.R * 1.05 + labelPush, 37 * sz, 'display', 3 * sz)));
-  IK_CIRCULOS.forEach((c, i) => {
+  circles.forEach((c, i) => {
     const a = clamp(appear[i]) * dim[i] * labels;
     if (a <= 0.001) return;
     // En horizontal el rótulo cabe justo; en vertical hay sitio para acercarlo al borde.
@@ -169,7 +200,7 @@ function ikVenn(ctx, g, { appear = [1, 1, 1, 1], dim = [1, 1, 1, 1], labels = 1,
 }
 
 /** El corazón del diagrama: la píldora IKIGAI donde se tocan los cuatro círculos. */
-function ikCoreBadge(ctx, g, k, { glow = 1 } = {}) {
+function ikCoreBadge(ctx, g, k, { glow = 1, text = 'IKIGAI' } = {}) {
   if (k <= 0) return;
   const p = ease.outBack(clamp(k), 1.2);
   ctx.save();
@@ -177,9 +208,14 @@ function ikCoreBadge(ctx, g, k, { glow = 1 } = {}) {
   glowSpot(ctx, g.cx, g.cy, 300 * (g.R / 210), 0.7 * glow * clamp(k));
   ctx.translate(g.cx, g.cy);
   ctx.scale(mix(0.7, 1, p), mix(0.7, 1, p));
-  const w = 268 * (g.R / 210), h = 88 * (g.R / 210);
+  const sz = g.R / 210, fs = 46 * sz;
+  // La píldora se ajusta al rótulo: "IKIGAI" y "TU CAMINO" no miden lo mismo.
+  ctx.font = font('display', fs);
+  ctx.letterSpacing = '8px';
+  const w = Math.max(268 * sz, ctx.measureText(text.toUpperCase()).width + 96 * sz), h = 88 * sz;
+  ctx.letterSpacing = '0px';
   card(ctx, -w / 2, -h / 2, w, h, { r: h / 2, fill: P.navy, shadow: true });
-  label(ctx, 'IKIGAI', 0, 2, 46 * (g.R / 210), { color: P.goldLite, tracking: 8, weight: 'display' });
+  label(ctx, text, 0, 2, fs, { color: P.goldLite, tracking: 8, weight: 'display' });
   ctx.restore();
 }
 
@@ -246,6 +282,22 @@ function asDrawPath(ctx, A, B, cfg, progress, {
   }
   ctx.stroke();
   ctx.restore();
+}
+
+/** Los dos extremos del trayecto, con su rótulo debajo. */
+function niPuntos(ctx, A, B, [ta, tb], alpha = 1) {
+  if (alpha <= 0) return;
+  [[A, ta], [B, tb]].forEach(([pt, txt]) => {
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    glowSpot(ctx, pt[0], pt[1], 60, 0.7);
+    ctx.beginPath();
+    ctx.arc(pt[0], pt[1], 12, 0, Math.PI * 2);
+    ctx.fillStyle = P.navy;
+    ctx.fill();
+    label(ctx, txt, pt[0], pt[1] + 56, 24, { color: P.inkSoft, tracking: 4 });
+    ctx.restore();
+  });
 }
 
 /**
@@ -934,6 +986,355 @@ const SCENES = {
     ctx.save();
     ctx.globalAlpha *= ease.outCubic(at(lt, 0.55, 0.7)) * 0.85;
     label(ctx, 'AMAR · SABER · SERVIR · VIVIR DE ELLO', W / 2, H * 0.58, 26, { color: '#FFFFFF', tracking: 7 });
+    ctx.restore();
+    letterbox(ctx, W, H, 0.085);
+  },
+
+  // ───────── ¿DE QUÉ SE TRATA LA VIDA? (para niños de 10 años) ─────────
+
+  /** Apertura: la pregunta grande y las tres cosas que hay que entender. */
+  niHook(ctx, W, H, s, lt, st) {
+    redStage(ctx, W, H, { glow: ease.outCubic(at(lt, 0, 1.1)) });
+    const rise = ease.outCubic(at(lt, 0.1, 1.3));
+    silhouette(ctx, W * 0.5, H * 1.12, H * 0.60, { alpha: rise * 0.92, rim: 0.5 });
+    topScrim(ctx, W, H, 0.6);
+    vignette(ctx, W, H, 0.55);
+
+    const out = 1 - ease.inCubic(clamp((lt - 6.9) / 0.7));
+    const k0 = ease.outCubic(at(lt, 0.35, 0.7));
+    if (k0 > 0) {
+      ctx.save();
+      ctx.globalAlpha *= k0 * out * 0.9;
+      label(ctx, 'TRES IDEAS GRANDES · DOS MINUTOS', W / 2, H * 0.135, 30, { color: P.goldLite, tracking: 9 });
+      ctx.restore();
+    }
+    const q = ease.outCubic(at(lt, 0.9, 0.8));
+    if (q > 0) {
+      ctx.save();
+      ctx.globalAlpha *= q * out;
+      ctx.translate(0, (1 - q) * 24);
+      ctx.font = font('display', 92);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('¿De qué se trata', W / 2, H * 0.245);
+      ctx.fillStyle = P.goldLite;
+      ctx.fillText('la vida?', W / 2, H * 0.345);
+      ctx.restore();
+    }
+    ['CÓMO SE MUEVE EL MUNDO', 'CÓMO ENCUENTRAS TU SITIO', 'CÓMO NO TE PIERDES'].forEach((txt, i) => {
+      const k = ease.outCubic(at(lt, 3.1 + i * 0.75, 0.6));
+      if (k <= 0) return;
+      ctx.save();
+      ctx.globalAlpha *= k * out * 0.95;
+      ctx.translate(0, (1 - k) * 18);
+      label(ctx, txt, W / 2, H * (0.475 + i * 0.075), 40, { color: '#FFFFFF', tracking: 6, weight: 'display' });
+      ctx.restore();
+    });
+    letterbox(ctx, W, H, 0.085);
+  },
+
+  /**
+   * El mundo: entre dos puntos hay muchos caminos, pero siempre ocurre uno.
+   * Es la idea de "Acción estacionaria" dicha sin fórmulas.
+   */
+  niCaminos(ctx, W, H, s, lt, st) {
+    lightBase(ctx, W, H, s, st);
+    const A = [W * 0.20, H * 0.55], B = [W * 0.80, H * 0.55];
+    niPuntos(ctx, A, B, ['AQUÍ', 'ALLÍ'], ease.outCubic(at(lt, 0.1, 0.6)));
+
+    const pick = ease.outCubic(at(lt, 7.4, 1.1));   // al final se queda uno solo
+    AS_PATHS.forEach((cfg, i) => {
+      const prog = ease.outCubic(at(lt, 0.6 + i * 0.36, 0.9));
+      const real = i === AS_REAL;
+      asDrawPath(ctx, A, B, cfg, prog, {
+        color: real && pick > 0.02 ? P.gold : P.navyLite,
+        lw: real ? mix(2.8, 6, pick) : mix(2.8, 1.8, pick),
+        alpha: real ? mix(0.6, 1, pick) : mix(0.6, 0.26, pick),
+        glow: real ? pick * 0.9 : 0,
+      });
+    });
+
+    // La pelota recorre el camino que ocurre: lo que se ve, no lo que se explica.
+    if (pick > 0.25) {
+      const u = ((lt - 7.9) * 0.42) % 1;
+      const [bx, by] = asPathPoint(clamp(u), A, B, AS_PATHS[AS_REAL]);
+      ctx.save();
+      ctx.globalAlpha *= pick;
+      glowSpot(ctx, bx, by, 70, 0.6);
+      ctx.beginPath();
+      ctx.arc(bx, by, 15, 0, Math.PI * 2);
+      ctx.fillStyle = P.goldDeep;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const t1 = ease.outCubic(at(lt, 0.2, 0.6)) * (1 - ease.inCubic(clamp((lt - 7.0) / 0.5)));
+    if (t1 > 0) {
+      ctx.save();
+      ctx.globalAlpha *= t1;
+      label(ctx, 'MUCHOS CAMINOS POSIBLES', W / 2, H * 0.115, 46, { color: P.navy, tracking: 8, weight: 'display' });
+      ctx.restore();
+    }
+    const t2 = ease.outCubic(at(lt, 7.6, 0.7));
+    if (t2 > 0) {
+      ctx.save();
+      ctx.globalAlpha *= t2;
+      label(ctx, 'PERO SIEMPRE OCURRE UNO', W / 2, H * 0.115, 46, { color: P.navy, tracking: 8, weight: 'display' });
+      ctx.restore();
+    }
+  },
+
+  /** Qué tiene de especial ese camino: si lo mueves un poquito, casi no cambia. */
+  niEncaja(ctx, W, H, s, lt, st) {
+    lightBase(ctx, W, H, s, st);
+    const A = [W * 0.20, H * 0.52], B = [W * 0.80, H * 0.52];
+    AS_PATHS.forEach((cfg, i) => {
+      if (i === AS_REAL) return;
+      asDrawPath(ctx, A, B, cfg, 1, { color: P.navyLite, lw: 2, alpha: 0.16 });
+    });
+    // Los dos fantasmas respiran alrededor del camino bueno: "muévelo un poquito".
+    const wob = Math.sin(st.t * 2.4) * 9;
+    const gk = ease.outCubic(at(lt, 0.6, 1.0)) * 0.6;
+    [1, -1].forEach((dir) => {
+      asDrawPath(ctx, A, B, {
+        bow: AS_PATHS[AS_REAL].bow + dir * (24 + wob), skew: AS_PATHS[AS_REAL].skew + dir * 7,
+      }, 1, { color: P.goldLite, lw: 2.6, alpha: gk });
+    });
+    asDrawPath(ctx, A, B, AS_PATHS[AS_REAL], 1, { color: P.gold, lw: 6, alpha: 1, glow: 0.9 });
+    niPuntos(ctx, A, B, ['AQUÍ', 'ALLÍ'], 1);
+
+    const pop = popIn(lt, 2.4, 0.6, 18);
+    if (pop.k > 0) {
+      const [x, y] = asPathPoint(0.5, A, B, AS_PATHS[AS_REAL]);
+      ctx.save();
+      ctx.globalAlpha *= pop.alpha;
+      ctx.translate(x, y - 54 + pop.dy);
+      ctx.scale(pop.scale, pop.scale);
+      const txt = 'CASI NO CAMBIA NADA';
+      ctx.font = font('bold', 26);
+      ctx.letterSpacing = '3px';
+      const w = ctx.measureText(txt).width + 44;
+      ctx.letterSpacing = '0px';
+      card(ctx, -w / 2, -24, w, 48, { r: 24, fill: P.gold, shadow: true });
+      label(ctx, txt, 0, 1, 26, { color: P.navy, tracking: 3 });
+      ctx.restore();
+    }
+
+    const tk = ease.outCubic(at(lt, 0.1, 0.6));
+    if (tk > 0) {
+      ctx.save();
+      ctx.globalAlpha *= tk;
+      label(ctx, 'MUÉVELO UN POQUITO…', W / 2, H * 0.115, 44, { color: P.navy, tracking: 7, weight: 'display' });
+      ctx.restore();
+    }
+    const k = ease.outCubic(at(lt, 5.4, 0.9));
+    if (k > 0) {
+      glowSpot(ctx, W / 2, H * 0.755, 240, k * 0.5);
+      ctx.save();
+      ctx.globalAlpha *= k;
+      const w = label(ctx, 'ES EL QUE ENCAJA', W / 2, H * 0.755, 60, { color: P.navy, tracking: 10, weight: 'display' });
+      handUnderline(ctx, W / 2 - w / 2, H * 0.755 + 42, w, ease.outCubic(at(lt, 6.0, 0.6)),
+        { color: P.gold, lw: 6, seed: 71 });
+      ctx.restore();
+    }
+  },
+
+  /** El giro: tú también vas de un sitio a otro, pero tu camino no viene puesto. */
+  niEliges(ctx, W, H, s, lt, st) {
+    lightBase(ctx, W, H, s, st);
+    const A = [W * 0.19, H * 0.58], B = [W * 0.81, H * 0.58];
+    niPuntos(ctx, A, B, ['HOY', '¿QUIÉN SERÁS?'], ease.outCubic(at(lt, 0.1, 0.6)));
+    AS_PATHS.forEach((cfg, i) => {
+      const prog = ease.outCubic(at(lt, 0.5 + i * 0.3, 0.9));
+      asDrawPath(ctx, A, B, cfg, prog, { color: P.navyLite, lw: 2.6, alpha: 0.45 });
+    });
+
+    const tk = ease.outCubic(at(lt, 0.15, 0.6));
+    if (tk > 0) {
+      ctx.save();
+      ctx.globalAlpha *= tk;
+      label(ctx, 'TU CAMINO NO VIENE PUESTO', W / 2, H * 0.115, 46, { color: P.navy, tracking: 7, weight: 'display' });
+      ctx.restore();
+    }
+    const pop = popIn(lt, 4.6, 0.7, 22);
+    if (pop.k > 0) {
+      ctx.save();
+      ctx.globalAlpha *= pop.alpha;
+      glowSpot(ctx, W / 2, H * 0.335, 260, pop.k * 0.5);
+      ctx.translate(W / 2, H * 0.335 + pop.dy);
+      ctx.scale(pop.scale, pop.scale);
+      const txt = '¿CUÁL ES EL TUYO?';
+      ctx.font = font('display', 52);
+      ctx.letterSpacing = '8px';
+      const w = ctx.measureText(txt).width + 88;
+      ctx.letterSpacing = '0px';
+      card(ctx, -w / 2, -46, w, 92, { r: 46, fill: P.navy, shadow: true });
+      label(ctx, txt, 0, 2, 52, { color: P.goldLite, tracking: 8, weight: 'display' });
+      ctx.restore();
+    }
+  },
+
+  /** Las cuatro preguntas, una a una: el diagrama del ikigai contado para un niño. */
+  niPreguntas(ctx, W, H, s, lt, st) {
+    lightBase(ctx, W, H, s, st);
+    const g = ikGeo(W, H, 0.92, 0.45);
+    ikPlate(ctx, g, ease.outCubic(at(lt, 0.2, 0.7)));
+    const appear = NI_CIRCULOS.map((c, i) => ease.outCubic(at(lt, 0.9 + i * 3.5, 0.9)));
+    ikVenn(ctx, g, { appear, circles: NI_CIRCULOS });
+    const tk = ease.outCubic(at(lt, 0.15, 0.6));
+    if (tk > 0) {
+      ctx.save();
+      ctx.globalAlpha *= tk;
+      label(ctx, 'CUATRO PREGUNTAS', W / 2, H * 0.072, 44, { color: P.navy, tracking: 9, weight: 'display' });
+      ctx.restore();
+    }
+  },
+
+  /** Donde se cruzan las cuatro: tu camino. En Japón lo llaman ikigai. */
+  niCruce(ctx, W, H, s, lt, st) {
+    lightBase(ctx, W, H, s, st);
+    const shrink = ease.inOutCubic(at(lt, 0, 1.4));
+    const g = ikGeo(W, H, mix(0.92, 0.84, shrink), mix(0.45, 0.43, shrink));
+    ikPlate(ctx, g, 1);
+    ikVenn(ctx, g, { circles: NI_CIRCULOS, labelPush: mix(0, 240, shrink) });
+
+    const wave = ease.outCubic(at(lt, 1.0, 1.2));
+    if (wave > 0) {
+      for (let i = 0; i < 3; i++) {
+        const u = ((lt - 1.0) * 0.5 + i / 3) % 1;
+        ring(ctx, g.cx, g.cy, mix(60, g.R * 1.15, u), {
+          color: P.gold, lw: 3, alpha: wave * (1 - u) * 0.4, sweep: 1,
+        });
+      }
+    }
+    ikCoreBadge(ctx, g, ease.outCubic(at(lt, 1.4, 0.8)), { text: 'TU CAMINO' });
+
+    const sk = ease.outCubic(at(lt, 6.6, 0.8));
+    if (sk > 0) {
+      ctx.save();
+      ctx.globalAlpha *= sk;
+      ctx.translate(0, (1 - sk) * 16);
+      label(ctx, 'EN JAPÓN LO LLAMAN IKIGAI', W / 2, H * 0.745, 36, { color: P.navy, tracking: 10, weight: 'display' });
+      ctx.restore();
+    }
+  },
+
+  /** Falta una de las cuatro: se nota. Dos ejemplos que un niño reconoce. */
+  niFalta(ctx, W, H, s, lt, st) {
+    lightBase(ctx, W, H, s, st);
+    const c = NI_CARENCIAS[s.active];
+    const g = ikGeo(W, H, 0.86, 0.44);
+    ikPlate(ctx, g, 1);
+    const off = ease.outCubic(at(lt, 0.15, 0.7));
+    const dim = [1, 1, 1, 1];
+    dim[c.falta] = mix(1, 0.12, off);
+    ikVenn(ctx, g, { dim, labels: 0.42, circles: NI_CIRCULOS });
+
+    const [mx, my] = ikPoint(g, c.mark[0], c.mark[1], 0.86);
+    const cardW = 430, cardH = 150;
+    const cardX = c.side < 0 ? 110 : W - 110 - cardW;
+    const cardY = H * c.cardY;
+    ikLeader(ctx, [c.side < 0 ? cardX + cardW : cardX, cardY + cardH / 2], [mx, my],
+      ease.outCubic(at(lt, 0.8, 0.8)));
+
+    const pop = popIn(lt, 0.4, 0.6, 22);
+    if (pop.k <= 0) return;
+    ctx.save();
+    ctx.globalAlpha *= pop.alpha;
+    ctx.translate(cardX + cardW / 2, cardY + cardH / 2 + pop.dy);
+    ctx.scale(pop.scale, pop.scale);
+    card(ctx, -cardW / 2, -cardH / 2, cardW, cardH, { r: 26, fill: P.white, shadow: true });
+    label(ctx, c.titulo, 0, -36, 30, { color: P.navy, tracking: 3, weight: 'display' });
+    ctx.font = font('body', 25);
+    ctx.fillStyle = P.inkSoft;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(c.nota, 0, 6);
+    label(ctx, c.pista, 0, 48, 19, { color: NI_CIRCULOS[c.falta].stroke, tracking: 2, weight: 'bold' });
+    ctx.restore();
+  },
+
+  /** Recorrerlo: pensar, decir y hacer apuntando al mismo sitio (Coherencia). */
+  niColumna(ctx, W, H, s, lt, st) {
+    lightBase(ctx, W, H, s, st);
+    const snap = ease.inOutCubic(at(lt, 5.2, 1.8));
+    const drift = [mix(-52, 0, snap), mix(22, 0, snap), mix(64, 0, snap)];
+    const driftX = [mix(-200, 0, snap), mix(140, 0, snap), mix(-90, 0, snap)];
+    const glow = ease.outCubic(at(lt, 7.2, 1.2));
+    columna(ctx, W, H, {
+      cx: W * 0.52, top: H * 0.215, gap: H * 0.168, size: 122,
+      appear: [1, 1, 1], drift, driftX, glow: glow * 0.9, labels: true,
+    });
+    const tk = ease.outCubic(at(lt, 0.2, 0.7));
+    if (tk > 0) {
+      ctx.save();
+      ctx.globalAlpha *= tk;
+      label(ctx, 'SER EL MISMO POR DENTRO Y POR FUERA', W / 2, H * 0.082, 40,
+        { color: P.navy, tracking: 6, weight: 'display' });
+      ctx.restore();
+    }
+    const k = ease.outCubic(at(lt, 7.8, 0.9));
+    if (k > 0) {
+      glowSpot(ctx, W / 2, H * 0.745, 250, k * 0.55);
+      ctx.save();
+      ctx.globalAlpha *= k;
+      const w = label(ctx, 'COHERENCIA', W / 2, H * 0.745, 62, { color: P.navy, tracking: 12, weight: 'display' });
+      handUnderline(ctx, W / 2 - w / 2, H * 0.745 + 44, w, ease.outCubic(at(lt, 8.4, 0.6)),
+        { color: P.gold, lw: 6, seed: 83 });
+      ctx.restore();
+    }
+  },
+
+  /** Lo que sostiene la alineación: practicar un poco cada día (Disciplina). */
+  niPractica(ctx, W, H, s, lt, st) {
+    lightBase(ctx, W, H, s, st);
+    const cx = W * 0.42;
+    columna(ctx, W, H, {
+      cx, top: H * 0.225, gap: H * 0.168, size: 116,
+      appear: [1, 1, 1], glow: 0.85, labels: true,
+    });
+    const ax = cx + 250;
+    const k = ease.outCubic(at(lt, 0.5, 1.0));
+    if (k > 0) {
+      ctx.save();
+      ctx.globalAlpha *= k;
+      arrowV(ctx, ax, H * 0.46, H * 0.17, ease.outCubic(at(lt, 0.6, 0.7)), { color: P.goldDeep, lw: 7, head: 21 });
+      arrowV(ctx, ax, H * 0.54, H * 0.83, ease.outCubic(at(lt, 0.9, 0.7)), { color: P.goldDeep, lw: 7, head: 21 });
+      ctx.translate(ax + 54, H * 0.50);
+      ctx.rotate(-Math.PI / 2);
+      label(ctx, 'PRÁCTICA', 0, 0, 54, { color: P.navy, tracking: 13, weight: 'display' });
+      ctx.restore();
+    }
+    const pop = popIn(lt, 4.6, 0.7, 20);
+    if (pop.k > 0) {
+      ctx.save();
+      ctx.globalAlpha *= pop.alpha;
+      ctx.translate(W * 0.755, H * 0.745 + pop.dy);
+      ctx.scale(pop.scale, pop.scale);
+      const txt = 'UN POQUITO CADA DÍA';
+      ctx.font = font('bold', 27);
+      ctx.letterSpacing = '3px';
+      const w = ctx.measureText(txt).width + 52;
+      ctx.letterSpacing = '0px';
+      card(ctx, -w / 2, -27, w, 54, { r: 27, fill: P.gold, shadow: true });
+      label(ctx, txt, 0, 1, 27, { color: P.navy, tracking: 3 });
+      ctx.restore();
+    }
+  },
+
+  /** Cierre de "¿De qué se trata la vida?", en script caligráfico. */
+  niOutro(ctx, W, H, s, lt, st) {
+    redStage(ctx, W, H, { glow: 1 - ease.inQuad(at(lt, 0.25, 1.5)) });
+    ctx.fillStyle = `rgba(0,0,0,${ease.inQuad(at(lt, 0.25, 1.5))})`;
+    ctx.fillRect(0, 0, W, H);
+    vignette(ctx, W, H, 0.5);
+    const k = ease.outCubic(at(lt, 0.05, 0.9));
+    glowSpot(ctx, W / 2, H * 0.44, 380, k * 0.30);
+    scriptWord(ctx, 'Tu camino', W / 2, H * 0.44, 118, { alpha: k, color: P.goldLite });
+    ctx.save();
+    ctx.globalAlpha *= ease.outCubic(at(lt, 0.55, 0.7)) * 0.85;
+    label(ctx, 'MIRAR · ELEGIR · PRACTICAR', W / 2, H * 0.575, 26, { color: '#FFFFFF', tracking: 7 });
     ctx.restore();
     letterbox(ctx, W, H, 0.085);
   },

@@ -116,15 +116,18 @@ export async function buildScore(project) {
     o.start(0); o.stop(dur); lfo.start(0); lfo.stop(dur);
   });
 
-  // Latido: lento al principio, algo más vivo tras la definición.
+  // Latido: lento al principio, algo más vivo tras la definición. `project.beat` mueve las
+  // dos fronteras — el video de dos minutos las necesita mucho más tarde.
+  const beat = project.beat ?? { calm: 13, warm: 45.5 };
   for (let t = 1.0; t < dur - 1.2; ) {
-    heartbeat(ctx, t, t < 13 ? 0.22 : t < 45.5 ? 0.30 : 0.34);
-    t += t < 13 ? 2.0 : t < 45.5 ? 1.5 : 1.2;
+    heartbeat(ctx, t, t < beat.calm ? 0.22 : t < beat.warm ? 0.30 : 0.34);
+    t += t < beat.calm ? 2.0 : t < beat.warm ? 1.5 : 1.2;
   }
 
   project.cuts.forEach((t) => whoosh(ctx, t - 0.18, noise));
   project.accents.forEach((t, i) => bell(ctx, t, i));
-  riser(ctx, 42.6, 2.9, noise, 0.10);
+  const rs = project.riser ?? { at: 42.6, dur: 2.9, gain: 0.10 };
+  riser(ctx, rs.at, rs.dur, noise, rs.gain);
 
   return await ctx.startRendering();
 }
